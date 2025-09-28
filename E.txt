@@ -1,0 +1,60 @@
+length = int(input())
+
+print(f"1 {length}")
+attempt_nr = 0
+while True:
+    if attempt_nr == 124:
+        raise Exception("oh no we didn't do it :(")
+    bits = input().split()
+    rate = int(input())
+    if rate >= 70:
+        exit()
+    best_start = 0
+    best_end = 0
+    best_len = 0
+
+    current_start = 0
+
+    # Largest 0 streak
+    for i, b in enumerate(bits):
+        if b == '1':
+            if i - current_start > best_len:
+                best_start = current_start
+                best_end = i
+                best_len = best_end - best_start
+            current_start = i + 1
+
+    best_score = best_len
+    current_score = best_score
+    current_end = best_end
+    # extend to right
+    while current_score + length - current_end > best_score:
+        if current_end >= length:
+            break
+        if bits[current_end] == '0':
+            current_score += 1
+        else:
+            current_score -= 1
+        if current_score > best_score:
+            best_end = current_end
+            best_score = current_score
+
+        current_end += 1
+
+    current_start = best_start - 1
+    # extend to left
+    while current_score + current_start > best_score:
+        if current_start < 0:
+            break
+        if bits[current_start] == '0':
+            current_score += 1
+        else:
+            current_score -= 1
+        if current_score > best_score:
+            best_start = current_start
+            best_score = current_score
+
+        current_start -= 1
+
+    print(f"{best_start + 1} {best_end}")
+    attempt_nr += 1
